@@ -1,0 +1,42 @@
+%% C4 — Code for Taxi Adapter (strict compatible)
+flowchart TB
+  subgraph Taxi_Adapter["Taxi Adapter"]
+    TaxiClient["HTTP Client - Taxi API"]
+    TokenMgr["Token Manager - OAuth"]
+    RateLimiter["Rate Limiter"]
+    Retry["Retry with Backoff"]
+    Translator["Contract Translator"]
+    TaxiPort["Port Implementation - Taxi"]
+  end
+
+  subgraph Models["Models"]
+    ETAReq["Model - ETA Request"]
+    ETARes["Model - ETA Response"]
+    BookReq["Model - Booking Request"]
+    BookRes["Model - Booking Response"]
+    ErrorMap["Error Mapping"]
+  end
+
+  subgraph Infra["Infrastructure"]
+    Cache["Cache"]
+    Cfg["Configuration Provider"]
+    Log["Logger"]
+    Metrics["Metrics"]
+  end
+
+  TaxiPort --> Translator
+  Translator --> TaxiClient
+  TaxiClient --> TokenMgr
+  TaxiClient --> RateLimiter
+  TaxiClient --> Retry
+
+  TaxiPort --> ETAReq
+  TaxiPort --> BookReq
+  Translator --> ETARes
+  Translator --> BookRes
+  Translator --> ErrorMap
+
+  TaxiPort --> Cache
+  TaxiPort --> Log
+  TaxiPort --> Metrics
+  TaxiPort --> Cfg

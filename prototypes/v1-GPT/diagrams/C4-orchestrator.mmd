@@ -1,0 +1,75 @@
+%% C4 — Code for Journey Orchestrator (strict compatible)
+flowchart TB
+  subgraph Orchestrator_Core["Orchestrator Core"]
+    API["HTTP Endpoint Layer"]
+    Authz["Auth and Scope Check"]
+    Router["Use Case Router"]
+    RecUC["Use Case - Compute Pickup Recommendation"]
+    InvUC["Use Case - Get Inventory Items"]
+    BookUC["Use Case - Create Deeplink or Booking"]
+    EventIn["Event Handler - Webhooks In"]
+    Mapper["DTO and Model Mapper"]
+  end
+
+  subgraph Services["Domain Services"]
+    RecSvc["Recommendation Service"]
+    ETASvc["ETA Service"]
+    InvSvc["Inventory Service"]
+    BookSvc["Booking Service"]
+    Policy["Policy and Buffer Rules"]
+    Clock["Clock"]
+  end
+
+  subgraph Adapters["Outbound Adapters"]
+    TaxiPort["Port - Taxi"]
+    FlightPort["Port - Flight"]
+    MapsPort["Port - Maps"]
+    PPPort["Port - Priority Pass Content"]
+    NotifyPort["Port - Notifications"]
+  end
+
+  subgraph Infra["Infrastructure"]
+    Cache["Cache"]
+    Repo["Journey Repository"]
+    Cfg["Configuration Provider"]
+    Log["Logger"]
+    Metrics["Metrics"]
+  end
+
+  API --> Authz
+  Authz --> Router
+  Router --> RecUC
+  Router --> InvUC
+  Router --> BookUC
+  EventIn --> RecUC
+  EventIn --> Repo
+
+  RecUC --> RecSvc
+  RecSvc --> ETASvc
+  RecSvc --> Policy
+  RecSvc --> Clock
+  RecSvc --> Repo
+  ETASvc --> TaxiPort
+  ETASvc --> MapsPort
+  InvUC --> InvSvc
+  InvSvc --> PPPort
+  BookUC --> BookSvc
+  BookSvc --> TaxiPort
+
+  RecUC --> Cache
+  InvUC --> Cache
+  BookUC --> Cache
+
+  RecUC --> Mapper
+  InvUC --> Mapper
+  BookUC --> Mapper
+
+  RecUC --> Metrics
+  InvUC --> Metrics
+  BookUC --> Metrics
+
+  RecUC --> Log
+  InvUC --> Log
+  BookUC --> Log
+
+  RecUC --> NotifyPort

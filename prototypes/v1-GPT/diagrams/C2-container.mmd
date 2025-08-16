@@ -1,0 +1,52 @@
+%% C2 — Containers (strict compatible)
+flowchart TB
+  subgraph Client_Surfaces["Client Surfaces"]
+    PP["Priority Pass App"]
+    Taxi["Global Taxi App"]
+    Web["Web Components and Deeplinks"]
+  end
+
+  subgraph Platform["Airport Journey Integration Platform"]
+    BFF["API Gateway and BFF - GraphQL or REST"]
+    Orchestrator["Journey Orchestrator"]
+    subgraph Adapters["Adapters"]
+      A1["Taxi Adapter"]
+      A2["Flight Adapter"]
+      A3["Maps and Traffic Adapter"]
+      A4["PP Content Adapter"]
+    end
+    Bus["Event Bus"]
+    Cache["Cache - ETAs and Config"]
+    DB["Data Store - Journeys and Consents"]
+    Auth["Auth Service - Token Exchange"]
+  end
+
+  Flight["Flight Data"]
+  Maps["Maps and Traffic"]
+  TaxiSys["Taxi Platform"]
+  OIDC["OIDC Provider"]
+  Notify["Notifications"]
+
+  PP --> BFF
+  Taxi --> BFF
+  Web --> BFF
+
+  BFF --> Orchestrator
+  Orchestrator --> A1
+  Orchestrator --> A2
+  Orchestrator --> A3
+  Orchestrator --> A4
+  Orchestrator --> Cache
+  Orchestrator --> DB
+  Orchestrator --> Notify
+
+  A1 --> TaxiSys
+  A2 --> Flight
+  A3 --> Maps
+
+  BFF --> Auth
+  Auth --> OIDC
+
+  A1 --> Bus
+  A2 --> Bus
+  Bus --> Orchestrator

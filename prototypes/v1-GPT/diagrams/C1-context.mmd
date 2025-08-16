@@ -1,0 +1,38 @@
+%% C1 — Context (strict compatible)
+flowchart TB
+  Traveler["Traveller"]
+  subgraph Apps
+    PP["Priority Pass App"]
+    Taxi["Global Taxi App"]
+  end
+
+  Flight["Flight Data Provider"]
+  Maps["Maps and Traffic Provider"]
+  Identity["OIDC Provider"]
+  Notify["Notifications - Push SMS Email"]
+
+  subgraph Platform["Airport Journey Integration Platform"]
+    BFF["API Gateway and BFF"]
+    Orchestrator["Journey Orchestrator"]
+    Adapters["Adapters - Taxi Flight Maps PP Content"]
+    Bus["Event Bus"]
+    Cache["Cache"]
+    DB["Data Store"]
+  end
+
+  Traveler --> PP
+  Traveler --> Taxi
+  PP --> BFF
+  Taxi --> BFF
+  BFF --> Orchestrator
+  Orchestrator --> Adapters
+  Orchestrator --> Cache
+  Orchestrator --> DB
+  Adapters --> Flight
+  Adapters --> Maps
+  Adapters --> Taxi
+  PP --> Identity
+  Taxi --> Identity
+  Orchestrator --> Notify
+  Adapters --> Bus
+  Bus --> Orchestrator

@@ -1,0 +1,41 @@
+%% C3 — Components inside Orchestrator (strict compatible)
+flowchart TB
+  subgraph Orchestrator
+    API["Orchestrator API"]
+    Rec["Recommendation Engine"]
+    ETA["ETA Service"]
+    Inv["Inventory Sharing Service"]
+    Book["Booking and Deeplink Service"]
+    WH["Webhook Handler"]
+    Cfg["Config"]
+    Cache["Cache"]
+    Repo["Journey Repository"]
+  end
+
+  A1["Taxi Adapter"]
+  A2["Flight Adapter"]
+  A3["Maps Adapter"]
+  Notify["Notifications"]
+
+  API --> Rec
+  API --> Inv
+  API --> Book
+
+  Rec --> ETA
+  Rec --> Repo
+  Rec --> Cfg
+  ETA --> A1
+  ETA --> A3
+  Inv --> Repo
+  Book --> A1
+
+  WH --> Repo
+  WH --> Cache
+  WH --> Rec
+
+  A2 --> WH
+  A1 --> WH
+
+  API --> Cache
+  API --> Repo
+  API --> Notify
